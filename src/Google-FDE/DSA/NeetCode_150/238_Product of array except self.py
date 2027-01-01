@@ -1,39 +1,42 @@
 from collections import Counter
-import math
 
 class Solution:
     def productExceptSelf(self, nums: list[int]) -> list[int]:
-
-        num_counter = Counter(nums)
-        answer = nums.copy()
         
-        if 0 in num_counter:
+        total_prod = 1
+        for num in nums:
+            total_prod *= num
 
-            # has more than 1 0
-            if num_counter[0] > 1:
-                r = []
-                for i in range(len(nums)):
-                    r.append(0)
-                return r
+        clone_nums = nums.copy()
 
-            # has exactly 1 0
-            zero_idx = nums.index(0)
-            answer[zero_idx] = 1
-
-            arr_prod = math.prod(answer)
-
-            answer = [0 for x in answer]
-            answer[zero_idx] = arr_prod
-
-            return answer
+        zeros_counter = Counter(clone_nums)
 
         # no 0
-        arr_prod = math.prod(answer)
+        if not 0 in zeros_counter:
+            for i in range(len(nums)):
+                clone_nums[i] = int(total_prod / clone_nums[i])
 
-        for i in range(len(nums)):
-            answer[i] = int(arr_prod / nums[i])
+        # one 0
+        if zeros_counter[0] == 1:
+            zero_index = clone_nums.index(0)
+            
+            clone_nums[zero_index] = 1
 
-        return answer
+            total_prod = 1
+            for num in clone_nums:
+                total_prod *= num
+
+            for i in range(len(clone_nums)):
+                if i != zero_index:
+                    clone_nums[i] = 0
+                else:
+                    clone_nums[i] = total_prod
+
+        # more than one 0
+        if zeros_counter[0] > 1:
+            return [0 for n in nums]
+
+        return clone_nums
 
 
 nums = [-1,1,0,-3,3] #[1,2,3,4]
